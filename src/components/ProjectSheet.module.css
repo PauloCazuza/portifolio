@@ -1,0 +1,137 @@
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: rgba(17, 19, 23, 0.35);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  animation: fade 0.25s ease;
+}
+
+.sheet {
+  position: relative;
+  width: min(640px, 100%);
+  max-height: 88vh;
+  overflow: auto;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--accent-card) 10%, var(--surface)), var(--surface) 40%);
+  border: 1px solid var(--line-2);
+  border-bottom: 0;
+  border-radius: 32px 32px 0 0;
+  padding: 14px 28px 36px;
+  animation: up 0.4s cubic-bezier(0.2, 0.9, 0.3, 1.1);
+  box-shadow: 0 40px 80px -30px rgba(17, 19, 23, 0.35);
+}
+
+@media (min-width: 720px) {
+  .backdrop {
+    align-items: center;
+  }
+  .sheet {
+    border-radius: 32px;
+    border-bottom: 1px solid var(--line-2);
+  }
+}
+
+.grabber {
+  width: 40px;
+  height: 5px;
+  border-radius: 999px;
+  background: var(--line-2);
+  margin: 0 auto 18px;
+}
+
+.close {
+  position: absolute;
+  top: 18px;
+  right: 18px;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: rgba(17, 19, 23, 0.06);
+  font-size: 13px;
+}
+
+.head {
+  display: flex;
+  gap: 18px;
+  align-items: center;
+}
+
+.icon {
+  width: 84px;
+  height: 84px;
+  border-radius: 22px;
+  flex-shrink: 0;
+}
+
+.lockIcon {
+  display: grid;
+  place-items: center;
+  font-size: 34px;
+  background: color-mix(in srgb, var(--accent-card) 16%, #ffffff);
+  border: 1px solid color-mix(in srgb, var(--accent-card) 40%, transparent);
+}
+
+.kind {
+  font-size: 11px;
+  color: color-mix(in srgb, var(--accent-card) 55%, #111317);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.title {
+  font-size: 28px;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+  margin-top: 4px;
+}
+
+.tagline {
+  color: var(--muted);
+}
+
+.desc {
+  margin-top: 22px;
+  font-size: 16px;
+  color: #2a2e35;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 18px;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 28px;
+}
+
+.nda {
+  margin-top: 26px;
+  padding: 18px;
+  border-radius: 20px;
+  border: 1px dashed color-mix(in srgb, var(--accent-card) 50%, transparent);
+  display: grid;
+  gap: 14px;
+  justify-items: start;
+}
+
+.nda p {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+@keyframes fade {
+  from { opacity: 0; }
+}
+
+@keyframes up {
+  from { transform: translateY(40px); opacity: 0; }
+}

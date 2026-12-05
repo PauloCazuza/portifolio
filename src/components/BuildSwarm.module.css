@@ -1,0 +1,42 @@
+.root {
+  position: relative;
+}
+
+.layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 40;
+  overflow: visible;
+}
+
+.cursor {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: flex;
+  align-items: flex-start;
+  will-change: transform;
+  filter: drop-shadow(0 4px 8px rgba(17, 19, 23, 0.25));
+}
+
+.cursor span {
+  margin: 16px 0 0 -4px;
+  padding: 3px 9px;
+  border-radius: 999px 999px 999px 4px;
+  background: var(--c);
+  color: #fff;
+  font-family: var(--font-mono), monospace;
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.draft {
+  position: absolute;
+  top: 0;
+  left: 0;
+  border: 1.5px dashed var(--c);
+  border-radius: 18px;
+  background: color-mix(in srgb, var(--c) 8%, transparent);
+}
