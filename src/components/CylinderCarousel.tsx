@@ -1,6 +1,8 @@
 "use client";
 
-import type { Project } from "@/content/profile";
+import { getContent, type Project } from "@/content/profile";
+import type { Lang } from "@/i18n/config";
+import { getDict } from "@/i18n/ui";
 import { useCallback, useEffect, useRef, useState } from "react";
 import ProjectCard from "./ProjectCard";
 import ProjectSheet from "./ProjectSheet";
@@ -16,7 +18,10 @@ const CARD_W = 240; // largura de layout do card; o tamanho visual vem da escala
 /** Normaliza um ângulo para o intervalo [-180, 180). */
 const wrap = (a: number) => ((((a + 180) % 360) + 360) % 360) - 180;
 
-export default function CylinderCarousel({ projects }: { projects: Project[] }) {
+export default function CylinderCarousel({ lang }: { lang: Lang }) {
+  const t = getDict(lang).apps;
+  const sheetT = getDict(lang).sheet;
+  const { projects } = getContent(lang);
   const n = projects.length;
   const step = 360 / n;
 
@@ -234,13 +239,13 @@ export default function CylinderCarousel({ projects }: { projects: Project[] }) 
       <div className={s.frame}>
         <header className={`container ${s.header}`}>
           <div>
-            <span className="eyebrow">06 · apps & projetos</span>
+            <span className="eyebrow">{t.eyebrow}</span>
             <h2 className="h2">
-              {publicCount} apps nas lojas. <em>O resto é confidencial.</em>
+              {t.title(publicCount)} <em>{t.titleEm}</em>
             </h2>
           </div>
           <p className={s.hint + " mono"}>
-            <span>arraste</span> ou <span>deslize na horizontal</span> para girar · clique para abrir
+            <span>{t.hintDrag}</span> {t.hintOr} <span>{t.hintSwipe}</span> {t.hintEnd}
           </p>
         </header>
 
@@ -249,7 +254,7 @@ export default function CylinderCarousel({ projects }: { projects: Project[] }) 
           className={s.stage}
           tabIndex={0}
           role="listbox"
-          aria-label="Carrossel de projetos. Use as setas para navegar e Enter para abrir."
+          aria-label={t.carouselLabel}
           aria-activedescendant={`card-${current.id}`}
           onKeyDown={onKey}
         >
@@ -267,7 +272,7 @@ export default function CylinderCarousel({ projects }: { projects: Project[] }) 
                 style={{ "--glow": `${p.accent}55` } as React.CSSProperties}
                 onClick={() => onCardClick(i)}
               >
-                <ProjectCard project={p} />
+                <ProjectCard project={p} lang={lang} />
               </div>
             ))}
           </div>
@@ -280,7 +285,7 @@ export default function CylinderCarousel({ projects }: { projects: Project[] }) 
           </div>
           <div className={s.hudInfo} aria-live="polite">
             <span className={s.hudKind + " mono"} data-kind={current.kind}>
-              {current.kind === "public" ? "● publicado" : "🔒 privado · NDA"}
+              {current.kind === "public" ? `● ${sheetT.published}` : `🔒 ${t.privateBadge}`}
             </span>
             <strong>{current.name}</strong>
           </div>
@@ -288,7 +293,7 @@ export default function CylinderCarousel({ projects }: { projects: Project[] }) 
             {projects.map((p, i) => (
               <button
                 key={p.id}
-                aria-label={`Ir para ${p.name}`}
+                aria-label={t.goTo(p.name)}
                 className={s.dot}
                 data-active={i === front}
                 data-kind={p.kind}
@@ -299,7 +304,7 @@ export default function CylinderCarousel({ projects }: { projects: Project[] }) 
         </footer>
       </div>
 
-      <ProjectSheet project={open} onClose={() => setOpen(null)} />
+      <ProjectSheet project={open} lang={lang} onClose={() => setOpen(null)} />
     </section>
   );
 }

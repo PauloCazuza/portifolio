@@ -1,4 +1,6 @@
 import type { Project } from "@/content/profile";
+import type { Lang } from "@/i18n/config";
+import { getDict } from "@/i18n/ui";
 import s from "./ProjectCard.module.css";
 
 function StatusBar() {
@@ -13,7 +15,8 @@ function StatusBar() {
   );
 }
 
-export default function ProjectCard({ project }: { project: Project }) {
+export default function ProjectCard({ project, lang }: { project: Project; lang: Lang }) {
+  const t = getDict(lang).apps;
   const style = { "--accent-card": project.accent } as React.CSSProperties;
 
   if (project.kind === "private") {
@@ -39,7 +42,7 @@ export default function ProjectCard({ project }: { project: Project }) {
               <path d="M8 10.5V7.5a4 4 0 0 1 8 0v3" />
             </svg>
           </div>
-          <span className={`${s.badge} mono`}>privado · NDA</span>
+          <span className={`${s.badge} mono`}>{t.privateBadge}</span>
           <h3 className={s.title}>{project.name}</h3>
           <p className={s.tagline}>{project.tagline}</p>
           <div className={s.chips}>
@@ -60,11 +63,11 @@ export default function ProjectCard({ project }: { project: Project }) {
       <div className={s.glow} aria-hidden />
       <div className={s.body}>
         <span className={`${s.badge} mono`}>{project.category}</span>
-        <img className={s.icon} src={project.icon} alt={`Ícone do app ${project.name}`} draggable={false} />
+        <img className={s.icon} src={project.icon} alt={t.iconAlt(project.name)} draggable={false} />
         <h3 className={s.title}>{project.name}</h3>
         <p className={s.tagline}>{project.tagline}</p>
         {project.rating ? (
-          <p className={`${s.rating} mono`} aria-label={`Nota ${project.rating} de 5`}>
+          <p className={`${s.rating} mono`} aria-label={t.rating(project.rating)}>
             {"★".repeat(project.rating)}
             <span>{"★".repeat(5 - project.rating)}</span>
           </p>

@@ -1,15 +1,10 @@
 "use client";
 
-import { profile, projects } from "@/content/profile";
+import { getContent } from "@/content/profile";
+import { dateLocale, type Lang } from "@/i18n/config";
+import { getDict } from "@/i18n/ui";
 import { useEffect, useState } from "react";
 import s from "./sections.module.css";
-
-const notifications = [
-  { app: "App Store Connect", text: "IPTU Sobral 1.0.2 está pronto para venda", time: "agora", color: "#5AA9FF" },
-  { app: "Google Play Console", text: "Adopet Sobral publicado em produção", time: "2 min", color: "#3DDC97" },
-  { app: "GitHub Actions", text: "build-android #128 ✓ passou em 6m12s", time: "9 min", color: "#c6ff3d" },
-  { app: "MobSol", text: "Linha 03 chegando na parada em 4 min", time: "15 min", color: "#FFB547" },
-];
 
 function useClock() {
   const [now, setNow] = useState<Date | null>(null);
@@ -21,45 +16,49 @@ function useClock() {
   return now;
 }
 
-export default function Hero() {
+export default function Hero({ lang }: { lang: Lang }) {
+  const t = getDict(lang).hero;
+  const { profile, projects } = getContent(lang);
+  const notifications = t.notifications;
   const now = useClock();
-  const time = now ? now.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }) : "9:41";
+  const locale = dateLocale(lang);
+  const time = now ? now.toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit" }) : "9:41";
   const date = now
-    ? now.toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long" })
+    ? now.toLocaleDateString(locale, { weekday: "long", day: "numeric", month: "long" })
     : "";
   const published = projects.filter((p) => p.kind === "public").length;
 
   return (
     <section id="top" className={`container ${s.hero}`}>
       <div className={s.heroText}>
-        <span className="eyebrow">01 · disponível para novos projetos</span>
+        <span className="eyebrow">{t.eyebrow}</span>
         <h1 className={s.h1}>
-          Oi, eu sou o <span className={s.name}>{profile.shortName}</span>.
+          {t.hi} <span className={s.name}>{profile.shortName}</span>.
           <br />
-          Eu coloco apps <span className={s.hl}>no bolso das pessoas</span>.
+          {t.line2a} <span className={s.hl}>{t.line2b}</span>.
         </h1>
         <p className="lead">{profile.summary}</p>
 
         <div className={s.heroCtas}>
           <a href="#home" className="btn btn-primary">
-            Ver apps publicados ↓
+            {t.ctaApps}
           </a>
           <a href="#chat" className="btn btn-ghost">
-            <span className={s.pulse} /> Perguntar à minha IA
+            <span className={s.pulse} /> {t.ctaChat}
           </a>
         </div>
 
         <dl className={s.stats}>
           <div>
-            <dt className="mono">apps nas lojas</dt>
+            <dt className="mono">{t.statApps}</dt>
             <dd>{published}</dd>
           </div>
           <div>
-            <dt className="mono">plataformas</dt>
+            <dt className="mono">{t.statPlatforms}</dt>
             <dd>iOS + Android</dd>
           </div>
           <div>
-            <dt className="mono">programando apps desde</dt>
+            <dt className="mono">{t.statSince}</dt>
             <dd>2018</dd>
           </div>
         </dl>

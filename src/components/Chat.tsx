@@ -1,5 +1,7 @@
 "use client";
 
+import type { Lang } from "@/i18n/config";
+import { getDict } from "@/i18n/ui";
 import { FormEvent, useEffect, useRef, useState } from "react";
 import s from "./sections.module.css";
 
@@ -7,19 +9,13 @@ const API_URL = (process.env.NEXT_PUBLIC_API_URL ?? "https://backend-portiforio.
 
 type Msg = { role: "user" | "assistant"; content: string; sources?: { id: string; title: string }[] };
 
-const suggestions = [
-  "Quais apps o Paulo já publicou?",
-  "Ele tem experiência com microsserviços?",
-  "Quais bancos de dados ele usa?",
-  "Como foi a carreira na Grendene?",
-];
-
-async function ask(message: string, history: Msg[]): Promise<Msg> {
+async function ask(message: string, history: Msg[], lang: Lang): Promise<Msg> {
   const res = await fetch(`${API_URL}/chat`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
       message,
+      lang,
       history: history.slice(-8).map(({ role, content }) => ({ role, content })),
     }),
   });
@@ -28,14 +24,9 @@ async function ask(message: string, history: Msg[]): Promise<Msg> {
   return { role: "assistant", content: data.answer, sources: data.sources };
 }
 
-export default function Chat() {
-  const [messages, setMessages] = useState<Msg[]>([
-    {
-      role: "assistant",
-      content:
-        "Oi! Sou o assistente do Paulo. Fui treinado com a carreira, os apps e a stack dele. Pergunte o que quiser — inclusive sobre os projetos privados (dentro do que dá pra contar 😉).",
-    },
-  ]);
+export default function Chat({ lang }: { lang: Lang }) {
+  const t = getDict(lang).chat;
+  const [messages, setMessages] = useState<Msg[]>([{ role: "assistant", content: t.greeting }]);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
   const listRef = useRef<HTMLDivElement>(null);
@@ -53,15 +44,12 @@ export default function Chat() {
     setInput("");
     setLoading(true);
     try {
-      const reply = await ask(message, history);
+      const reply = await ask(message, history, lang);
       setMessages((m) => [...m, reply]);
     } catch {
       setMessages((m) => [
         ...m,
-        {
-          role: "assistant",
-          content: "Ops, não consegui falar com o servidor agora. Tente de novo em instantes ou mande um e-mail pro Paulo.",
-        },
+        { role: "assistant", content: t.error },
       ]);
     } finally {
       setLoading(false);
@@ -77,16 +65,15 @@ export default function Chat() {
     <section id="chat" className="section">
       <div className={`container ${s.chatGrid}`}>
         <div>
-          <span className="eyebrow" data-build="text">05 · assistente com RAG</span>
+          <span className="eyebrow" data-build="text">{t.eyebrow}</span>
           <h2 className="h2" data-build="text">
-            Pergunte <em>qualquer coisa</em> sobre mim.
+            {t.title} <em>{t.titleEm}</em> {t.titleEnd}
           </h2>
           <p className="lead" data-build="text">
-            Um assistente de IA com RAG: cada pergunta busca os trechos mais relevantes da minha base de conhecimento
-            (carreira, apps, stack, arquitetura) e só então gera a resposta. Ele cita as fontes usadas.
+            {t.lead}
           </p>
           <div className={s.suggestions} data-build="box">
-            {suggestions.map((q) => (
+            {t.suggestions.map((q) => (
               <button key={q} className="chip" onClick={() => send(q)} disabled={loading}>
                 {q}
               </button>
@@ -101,7 +88,7 @@ export default function Chat() {
               <img src="/paulo-perfil.jpg" alt="" />
               <div>
                 <b>Paulo · IA</b>
-                <span className="mono">{loading ? "digitando…" : "online"}</span>
+                <span className="mono">{loading ? t.typing : t.online}</span>
               </div>
             </div>
           </div>
@@ -125,7 +112,7 @@ export default function Chat() {
             ))}
             {loading && (
               <div className={s.bubbleRow} data-role="assistant">
-                <div className={`${s.bubble} ${s.typing}`} aria-label="digitando">
+                <div className={`${s.bubble} ${s.typing}`} aria-label={t.typing}>
                   <i />
                   <i />
                   <i />
@@ -138,11 +125,11 @@ export default function Chat() {
             <input
               value={input}
               onChange={(e) => setInput(e.target.value)}
-              placeholder="Mensagem"
+              placeholder={t.placeholder}
               maxLength={500}
-              aria-label="Sua pergunta"
+              aria-label={t.inputLabel}
             />
-            <button type="submit" disabled={loading || !input.trim()} aria-label="Enviar">
+            <button type="submit" disabled={loading || !input.trim()} aria-label={t.send}>
               ↑
             </button>
           </form>

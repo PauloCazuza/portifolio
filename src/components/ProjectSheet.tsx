@@ -1,10 +1,21 @@
 "use client";
 
 import type { Project } from "@/content/profile";
+import type { Lang } from "@/i18n/config";
+import { getDict } from "@/i18n/ui";
 import { useEffect, useRef } from "react";
 import s from "./ProjectSheet.module.css";
 
-export default function ProjectSheet({ project, onClose }: { project: Project | null; onClose: () => void }) {
+export default function ProjectSheet({
+  project,
+  lang,
+  onClose,
+}: {
+  project: Project | null;
+  lang: Lang;
+  onClose: () => void;
+}) {
+  const t = getDict(lang).sheet;
   const closeRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
@@ -29,7 +40,7 @@ export default function ProjectSheet({ project, onClose }: { project: Project | 
         onClick={(e) => e.stopPropagation()}
       >
         <div className={s.grabber} aria-hidden />
-        <button ref={closeRef} className={s.close} onClick={onClose} aria-label="Fechar">
+        <button ref={closeRef} className={s.close} onClick={onClose} aria-label={t.close}>
           ✕
         </button>
 
@@ -43,12 +54,17 @@ export default function ProjectSheet({ project, onClose }: { project: Project | 
           )}
           <div>
             <span className={`${s.kind} mono`}>
-              {project.kind === "public" ? `publicado · ${project.category}` : `privado · ${project.category}`}
+              {project.kind === "public" ? `${t.published} · ${project.category}` : `${t.private} · ${project.category}`}
             </span>
             <h3 id="sheet-title" className={s.title}>
               {project.name}
             </h3>
             <p className={s.tagline}>{project.tagline}</p>
+            {project.kind === "public" && (
+              <p className={`${s.publisher} mono`}>
+                {t.by} {project.publisher}
+              </p>
+            )}
           </div>
         </div>
 
@@ -66,23 +82,20 @@ export default function ProjectSheet({ project, onClose }: { project: Project | 
           <div className={s.actions}>
             {project.stores.ios && (
               <a className="btn btn-primary" href={project.stores.ios} target="_blank" rel="noreferrer">
-                Ver na App Store ↗
+                {t.appStore}
               </a>
             )}
             {project.stores.android && (
               <a className="btn btn-ghost" href={project.stores.android} target="_blank" rel="noreferrer">
-                Ver no Google Play ↗
+                {t.play}
               </a>
             )}
           </div>
         ) : (
           <div className={s.nda}>
-            <p>
-              Este projeto é protegido por contrato de confidencialidade, então código e telas não podem ser
-              mostrados. Posso contar sobre a arquitetura, os desafios e as decisões técnicas numa conversa.
-            </p>
+            <p>{t.nda}</p>
             <a className="btn btn-ghost" href="#chat" onClick={onClose}>
-              Perguntar ao assistente →
+              {t.askAssistant}
             </a>
           </div>
         )}

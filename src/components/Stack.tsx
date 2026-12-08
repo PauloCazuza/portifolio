@@ -1,18 +1,20 @@
-import { skillGroups } from "@/content/profile";
+import { getContent } from "@/content/profile";
+import type { Lang } from "@/i18n/config";
+import { getDict } from "@/i18n/ui";
 import s from "./sections.module.css";
 
-export default function Stack() {
+export default function Stack({ lang }: { lang: Lang }) {
+  const t = getDict(lang).stack;
+  const { skillGroups } = getContent(lang);
   return (
     <section id="stack" className="section">
       <div className="container">
-        <span className="eyebrow" data-build="text">03 · stack</span>
+        <span className="eyebrow" data-build="text">{t.eyebrow}</span>
         <h2 className="h2" data-build="text">
-          Do app à base de dados. <em>Ponta a ponta.</em>
+          {t.title} <em>{t.titleEm}</em>
         </h2>
         <p className="lead" data-build="text">
-          O que aparece nas lojas é só a parte visível. A maior parte do meu trabalho está em repositórios privados
-          de empresas e clientes — APIs, integrações, bancos de dados e arquitetura que não posso mostrar, mas que
-          posso explicar.
+          {t.lead}
         </p>
 
         <div className={s.widgets}>
@@ -37,46 +39,45 @@ export default function Stack() {
               <span className={s.widgetIcon} aria-hidden>
                 🔒
               </span>
-              <h3>Projetos privados</h3>
+              <h3>{t.privateTitle}</h3>
             </header>
             <p>
-              Sistemas corporativos, microsserviços e monolitos para empresas, sob contrato de confidencialidade. Sem
-              prints, mas com muita história técnica para contar.
+              {t.privateText}
             </p>
             <a href="#chat" className="mono">
-              pergunte ao assistente →
+              {t.privateCta}
             </a>
           </article>
         </div>
 
         <div className={s.archRow}>
           <div className={s.arch} data-build="box">
-            <p className="mono">arquitetura/microsserviços</p>
+            <p className="mono">{t.microTitle}</p>
             <div className={s.archDiagram} aria-hidden>
               <span>app</span>
               <i />
               <span>gateway</span>
               <i />
               <div className={s.archNodes}>
-                <span>auth</span>
-                <span>pedidos</span>
-                <span>notificações</span>
+                {t.microNodes.map((n) => (
+                  <span key={n}>{n}</span>
+                ))}
               </div>
             </div>
-            <p className={s.archText}>Serviços independentes, deploy isolado, banco por contexto e mensageria.</p>
+            <p className={s.archText}>{t.microText}</p>
           </div>
           <div className={s.arch} data-build="box">
-            <p className="mono">arquitetura/monolito</p>
+            <p className="mono">{t.monoTitle}</p>
             <div className={s.archDiagram} aria-hidden>
               <span>app</span>
               <i />
               <div className={s.archMono}>
-                <span>módulo A</span>
-                <span>módulo B</span>
-                <span>módulo C</span>
+                {t.monoNodes.map((n) => (
+                  <span key={n}>{n}</span>
+                ))}
               </div>
             </div>
-            <p className={s.archText}>Um deploy só, módulos bem definidos. Simples de operar quando o time é pequeno.</p>
+            <p className={s.archText}>{t.monoText}</p>
           </div>
         </div>
       </div>

@@ -1,23 +1,28 @@
-import { profile } from "@/content/profile";
+import { getContent } from "@/content/profile";
+import type { Lang } from "@/i18n/config";
+import { getDict } from "@/i18n/ui";
 import s from "./sections.module.css";
 
-export default function Footer() {
+export default function Footer({ lang }: { lang: Lang }) {
+  const dict = getDict(lang);
+  const t = dict.footer;
+  const { profile } = getContent(lang);
   return (
     <footer id="contato" className={s.footer}>
       <div className="container">
         <div className={s.contactCard} data-build="img">
-          <img src="/paulo-perfil.jpg" alt="Foto de Paulo Roberto Lopes" />
+          <img src="/paulo-perfil.jpg" alt={dict.meta.photoAlt} />
           <div>
             <b>{profile.name}</b>
             <span className="mono">{profile.role}</span>
           </div>
           <span className={s.onlineDot} aria-hidden />
         </div>
-        <span className="eyebrow" data-build="text">07 · contato</span>
+        <span className="eyebrow" data-build="text">{t.eyebrow}</span>
         <h2 className={s.footerTitle} data-build="text">
-          Tem um app para tirar do papel?
+          {t.title}
           <br />
-          <a href={`mailto:${profile.links.email}`}>Vamos conversar ↗</a>
+          <a href={`mailto:${profile.links.email}`}>{t.cta}</a>
         </h2>
         <div className={s.footerLinks} data-build="box">
           <a href={profile.links.github} target="_blank" rel="noreferrer">
@@ -27,7 +32,7 @@ export default function Footer() {
             LinkedIn
           </a>
           <a href={profile.links.lattes} target="_blank" rel="noreferrer">
-            Currículo Lattes
+            {t.lattes}
           </a>
           <a href={`mailto:${profile.links.email}`}>{profile.links.email}</a>
         </div>

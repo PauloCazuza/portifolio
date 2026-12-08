@@ -1,6 +1,8 @@
 "use client";
 
-import { profile, projects, type PublicApp } from "@/content/profile";
+import { getContent, type PublicApp } from "@/content/profile";
+import { dateLocale, type Lang } from "@/i18n/config";
+import { getDict } from "@/i18n/ui";
 import { useEffect, useState } from "react";
 import s from "./HomeScreen.module.css";
 
@@ -13,6 +15,10 @@ function detectPlatform(): Platform {
   if (/iphone|ipad|ipod/i.test(ua) || (/macintosh/i.test(ua) && navigator.maxTouchPoints > 1)) return "ios";
   return "desktop";
 }
+
+/** Rótulo curto embaixo do ícone, como no iOS. */
+const iconLabel = (name: string) =>
+  name.replace(/ (Digital|Sobral)$/, "").replace(/ (Profissional|Professional)$/, " Pro");
 
 const openUrl = (url: string) => window.open(url, "_blank", "noopener,noreferrer");
 
@@ -46,21 +52,23 @@ const Icons = {
   ),
 };
 
-function useClock() {
+function useClock(locale: string) {
   const [time, setTime] = useState("9:41");
   useEffect(() => {
-    const tick = () => setTime(new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }));
+    const tick = () => setTime(new Date().toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit" }));
     tick();
     const id = setInterval(tick, 30_000);
     return () => clearInterval(id);
-  }, []);
+  }, [locale]);
   return time;
 }
 
-export default function HomeScreen() {
+export default function HomeScreen({ lang }: { lang: Lang }) {
+  const t = getDict(lang).home;
+  const { profile, projects } = getContent(lang);
   const apps = projects.filter((p): p is PublicApp => p.kind === "public");
   const privateCount = projects.length - apps.length;
-  const time = useClock();
+  const time = useClock(dateLocale(lang));
   const [platform, setPlatform] = useState<Platform>("desktop");
   const [picker, setPicker] = useState<PublicApp | null>(null);
   const [toast, setToast] = useState<string | null>(null);
@@ -89,13 +97,12 @@ export default function HomeScreen() {
     <section id="home" className="section">
       <div className={`container ${s.grid}`}>
         <div className={s.copy}>
-          <span className="eyebrow" data-build="text">02 · tela inicial</span>
+          <span className="eyebrow" data-build="text">{t.eyebrow}</span>
           <h2 className="h2" data-build="text">
-            Meu celular, <em>meus apps.</em>
+            {t.title} <em>{t.titleEm}</em>
           </h2>
           <p className="lead" data-build="text">
-            Todos os apps que publiquei, numa tela inicial de verdade. Toque num ícone para abrir a loja: no iPhone vai
-            direto para a App Store, no Android para o Google Play e no computador você escolhe.
+            {t.lead}
           </p>
           <ul className={s.legend}>
             {apps.map((a) => (
@@ -130,31 +137,31 @@ export default function HomeScreen() {
               <img src="/paulo-perfil.jpg" alt="" />
               <div>
                 <b>{profile.shortName}</b>
-                <span>Dev Mobile · Full Stack</span>
+                <span>{t.widgetRole}</span>
                 <span className={`${s.widgetStat} mono`}>
-                  {apps.length} apps publicados · iOS + Android
+                  {t.widgetStat(apps.length)}
                 </span>
               </div>
             </div>
 
-            <div className={s.apps} role="group" aria-label="Apps publicados">
+            <div className={s.apps} role="group" aria-label={t.appsLabel}>
               {apps.map((a, i) => (
                 <button
                   key={a.id}
                   className={s.app}
                   style={{ animationDelay: `${i * 60}ms` }}
                   onClick={() => openApp(a)}
-                  aria-label={`Abrir ${a.name} na loja`}
+                  aria-label={t.openApp(a.name)}
                 >
                   <img src={a.icon} alt="" draggable={false} />
-                  <span>{a.name.replace(" Digital", "").replace(" Sobral", "")}</span>
+                  <span>{iconLabel(a.name)}</span>
                 </button>
               ))}
               <button
                 className={s.app}
                 style={{ animationDelay: `${apps.length * 60}ms` }}
-                onClick={() => setToast(`${privateCount} projetos privados sob NDA 🔒`)}
-                aria-label="Projetos privados"
+                onClick={() => setToast(t.privateToast(privateCount))}
+                aria-label={t.privateLabel}
               >
                 <span className={s.folder}>
                   {Array.from({ length: 4 }).map((_, i) => (
@@ -162,7 +169,7 @@ export default function HomeScreen() {
                   ))}
                   <span className={s.folderLock}>{Icons.lock}</span>
                 </span>
-                <span>Privados</span>
+                <span>{t.privateFolder}</span>
               </button>
             </div>
 
@@ -171,11 +178,11 @@ export default function HomeScreen() {
               <i />
             </div>
 
-            <nav className={s.dock} aria-label="Atalhos">
-              <button className={s.dockIcon} style={{ background: "#34c759" }} onClick={goToChat} aria-label="Conversar com a IA">
+            <nav className={s.dock} aria-label={t.dock}>
+              <button className={s.dockIcon} style={{ background: "#34c759" }} onClick={goToChat} aria-label={t.dockChat}>
                 {Icons.chat}
               </button>
-              <a className={s.dockIcon} style={{ background: "#1a8cff" }} href={`mailto:${profile.links.email}`} aria-label="Enviar e-mail">
+              <a className={s.dockIcon} style={{ background: "#1a8cff" }} href={`mailto:${profile.links.email}`} aria-label={t.dockMail}>
                 {Icons.mail}
               </a>
               <a
@@ -214,7 +221,7 @@ export default function HomeScreen() {
                   className={s.sheet}
                   role="dialog"
                   aria-modal="true"
-                  aria-label={`Escolha a loja para ${picker.name}`}
+                  aria-label={t.pickStore(picker.name)}
                   onClick={(e) => e.stopPropagation()}
                 >
                   <div className={s.sheetHead}>
@@ -226,14 +233,14 @@ export default function HomeScreen() {
                   </div>
                   <div className={s.sheetActions}>
                     <a href={picker.stores.ios} target="_blank" rel="noreferrer" onClick={() => setPicker(null)}>
-                      Abrir na App Store
+                      {t.openAppStore}
                     </a>
                     <a href={picker.stores.android} target="_blank" rel="noreferrer" onClick={() => setPicker(null)}>
-                      Abrir no Google Play
+                      {t.openPlay}
                     </a>
                   </div>
                   <button className={s.sheetCancel} onClick={() => setPicker(null)} autoFocus>
-                    Cancelar
+                    {t.cancel}
                   </button>
                 </div>
               </div>

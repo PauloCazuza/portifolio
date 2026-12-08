@@ -54,6 +54,28 @@
   color: #fff;
 }
 
+.langSwitch {
+  height: 30px;
+  min-width: 38px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-right: -18px;
+  padding: 0 9px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 999px;
+  color: rgba(255, 255, 255, 0.82);
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  transition: background 0.2s, color 0.2s;
+}
+
+.langSwitch:hover {
+  background: rgba(255, 255, 255, 0.12);
+  color: #fff;
+}
+
 .navCta {
   height: 38px;
   display: inline-flex;
@@ -72,6 +94,9 @@
   }
   .island {
     gap: 16px;
+  }
+  .langSwitch {
+    margin-right: -8px;
   }
 }
 
